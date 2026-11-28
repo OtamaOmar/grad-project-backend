@@ -145,7 +145,8 @@ import {
 import { academicData } from "../controllers/student.controller.js";
 import { getCoordinatorDataGaps } from "../controllers/dataGap.controller.js";
 import { authenticate, requireRole } from "../middleware/auth.js";
-import { authRateLimit } from "../middleware/rateLimit.js";
+import { authRateLimit, clientLogRateLimit } from "../middleware/rateLimit.js";
+import { clientLogsSchema, postClientLogs } from "../controllers/clientLog.controller.js";
 import { validate } from "../middleware/validate.js";
 
 // All /api routes in one place. Public routes first, then the ones that need a session.
@@ -173,6 +174,14 @@ apiRouter.post(
 );
 
 apiRouter.post("/auth/logout", authRateLimit, logout);
+
+// Browser error reports, written to the API log (signed in or not).
+apiRouter.post(
+  "/client-logs",
+  clientLogRateLimit,
+  validate({ body: clientLogsSchema }),
+  postClientLogs,
+);
 
 // Session required
 apiRouter.get("/me", authenticate, me);

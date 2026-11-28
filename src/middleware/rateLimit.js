@@ -17,3 +17,17 @@ export const authRateLimit = rateLimit({
     });
   },
 });
+
+// Browser error reports: at most 60 batches per IP every 5 minutes, so a page stuck in
+// an error loop cannot flood the log.
+export const clientLogRateLimit = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      error: { code: "RATE_LIMITED", message: "Too many reports. Try again later." },
+    });
+  },
+});
