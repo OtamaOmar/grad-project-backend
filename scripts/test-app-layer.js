@@ -245,3 +245,38 @@ test("change password: checks the current one, ends other sessions, keeps this o
     USERNAME,
   ]);
 });
+
+test("client logs: a browser error report is accepted, signed in or not", async () => {
+  const entry = {
+    level: "error",
+    kind: "api",
+    message: "Request failed",
+    path: "/admin/users",
+    at: new Date().toISOString(),
+    requestId: "browser-req-12345",
+    status: 500,
+  };
+  const res = await call("POST", "/api/client-logs", { body: { entries: [entry] } });
+  assert.equal(res.status, 204);
+});
+
+test("client logs: unknown keys, a client userId and oversized batches are 400", async () => {
+  const entry = {
+    level: "error",
+    kind: "crash",
+    message: "x",
+    path: "/",
+    at: new Date().toISOString(),
+  };
+  for (const body of [
+    { entries: [{ ...entry, userId: 1 }] },
+    { entries: [entry], userId: 1 },
+    { entries: Array.from({ length: 21 }, () => entry) },
+    { entries: [{ ...entry, level: "info" }] },
+    { entries: [] },
+  ]) {
+    const res = await call("POST", "/api/client-logs", { body });
+    assert.equal(res.status, 400, JSON.stringify(body).slice(0, 80));
+    assert.equal(res.json.error.code, "VALIDATION_FAILED");
+  }
+});
