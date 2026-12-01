@@ -19,7 +19,7 @@ Paths are relative to `/api`. `:id`-style parts are path parameters. Query strin
 - **Coordinator (Abdelrahman):** every call is built except course rules (`GET /courses/:courseId/rules`, Ayman) and explanations (`POST /explanations`, waits for FastAPI). Those two pages show "Not connected yet".
 - **Advisor:** all six advisor calls are built and wired (read-only views over assigned students). Advisor assignment (coordinators and admins) is built and wired.
 - **Student (Hamza):** sign-in by university ID, the academic record, dashboard, my courses and expected offerings are built and wired. There is no student password signup and no password reset (both dropped).
-- **Shared pages (Hamza):** profile uses `GET /me` and `PATCH /me/onboarding`. Notifications and help have no backend yet; Hamza owns them (decided 2026-12-01).
+- **Shared pages (Hamza):** profile uses `GET /me` and `PATCH /me/onboarding`. In `main`, Help still calls `GET /help`, and Notifications calls the list/read APIs; those backend routes are absent. Separate, unmerged Help/Notifications work must not be counted as built in this snapshot.
 - **Not in the app any more:** password reset pages and student signup (decided 2026-11-30 and 2026-12-01). An admin resets a staff password with `npm run user:reset-password`.
 
 ## Sign-in and account
@@ -40,12 +40,14 @@ Screen owner: Hamza.
 
 | Call | Frontend module | Status | Notes |
 |---|---|---|---|
-| `GET /help` | `shared/shared.js` | Not built | Owner Hamza (decided 2026-12-01). The page shows \"Not connected yet\" |
-| `GET /notifications` | `shared/shared.js` | Not built | Owner Hamza (decided 2026-12-01). The page shows \"Not connected yet\" |
-| `POST /notifications/:id/read` | `shared/shared.js` | Not built | Owner Hamza (decided 2026-12-01). The page shows \"Not connected yet\" |
-| `POST /notifications/read-all` | `shared/shared.js` | Not built | Owner Hamza (decided 2026-12-01). The page shows \"Not connected yet\" |
+| `GET /help` | `shared/shared.js` | Not built | No route in backend `main`; the separate feature work replaces this request with locale-backed content |
+| `GET /notifications` | `shared/shared.js` | Not built | No route in backend `main`; separate feature work adds a session-scoped list API |
+| `POST /notifications/:id/read` | `shared/shared.js` | Not built | No route in backend `main`; separate feature work adds this session-scoped action |
+| `POST /notifications/read-all` | `shared/shared.js` | Not built | No route in backend `main`; separate feature work adds this session-scoped action |
 | `GET /profile` | `shared/shared.js` | Not built | Overlaps `GET /me` and `PATCH /me/onboarding` (built). Proposal: point the profile page at those. `phone` has no column |
 | `PATCH /profile` | `shared/shared.js` | Not built | Overlaps `GET /me` and `PATCH /me/onboarding` (built). Proposal: point the profile page at those. `phone` has no column |
+
+The unmerged feature work also adds `POST /notifications/:id/dismiss`, notification event writes, and a notification-table migration. It is not counted here; the migration has not been applied.
 
 ## Student
 
